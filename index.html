@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Flores amarillas para ti 💛</title>
+<style>
+:root{--ink:#624800;--yellow:#f5c400;--cream:#fffaf0}
+*{box-sizing:border-box} html,body{margin:0;height:100%;overflow:hidden}
+body{font-family:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(circle at 50% 35%,#fffef9 0,#fff8dc 48%,#ffe99a 100%);color:var(--ink)}
+.scene{position:relative;width:100%;height:100%;display:grid;place-items:center;isolation:isolate}
+.glow{position:absolute;width:min(70vw,520px);aspect-ratio:1;border-radius:50%;background:#ffd92d55;filter:blur(55px);animation:pulse 3.2s ease-in-out infinite;z-index:-1}
+.card{text-align:center;width:min(92vw,560px);padding:28px 20px;position:relative;z-index:5;transition:.7s ease}
+.hero{width:min(52vw,270px);max-height:34vh;object-fit:contain;filter:drop-shadow(0 18px 20px #a96e0030);animation:float 3.4s ease-in-out infinite;user-select:none;-webkit-user-drag:none}
+h1{font-size:clamp(26px,6vw,42px);margin:15px 0 7px;letter-spacing:-.03em}p{font-size:clamp(15px,3.7vw,18px);line-height:1.55;margin:0 auto 22px;max-width:430px;color:#7a641e}
+button{border:0;border-radius:999px;padding:15px 24px;font-size:16px;font-weight:750;color:#624800;background:linear-gradient(180deg,#ffe36a,#ffc91c);box-shadow:0 10px 30px #c58a0035, inset 0 1px #fff9;cursor:pointer;transition:.2s transform,.2s box-shadow}button:hover{transform:translateY(-2px);box-shadow:0 14px 35px #c58a0045}button:active{transform:scale(.97)}
+.message{position:absolute;left:50%;top:50%;transform:translate(-50%,-46%) scale(.96);width:min(88vw,550px);padding:28px 25px;border-radius:28px;background:#fffdf3dc;backdrop-filter:blur(12px);box-shadow:0 20px 70px #9b73002c;border:1px solid #fff9;text-align:center;opacity:0;pointer-events:none;z-index:10;transition:opacity .8s ease,transform .8s ease}.message.show{opacity:1;transform:translate(-50%,-50%) scale(1);pointer-events:auto}.message h2{font-size:clamp(26px,6vw,38px);margin:0 0 12px}.message p{margin-bottom:18px}.message .tiny{font-size:13px;opacity:.72;margin-top:13px}
+.flower{position:absolute;left:50%;top:50%;width:72px;height:72px;object-fit:contain;pointer-events:none;z-index:7;will-change:transform,opacity;filter:drop-shadow(0 7px 8px #7b520025)}
+.floater{position:absolute;object-fit:contain;pointer-events:none;z-index:2;opacity:.88;animation:drift var(--dur) ease-in-out infinite alternate;filter:drop-shadow(0 8px 10px #8b5b0020)}
+.fade{opacity:0;transform:scale(.82);pointer-events:none}
+.hint{position:absolute;bottom:max(16px,env(safe-area-inset-bottom));font-size:12px;opacity:0;z-index:11;transition:opacity 1s}.hint.show{opacity:.65}
+@keyframes float{50%{transform:translateY(-10px) rotate(1deg)}}@keyframes pulse{50%{transform:scale(1.12);opacity:.75}}@keyframes drift{to{transform:translate(18px,-22px) rotate(9deg)}}
+@media(max-height:650px){.hero{width:170px}.card{padding:12px}.card h1{margin-top:6px}.card p{margin-bottom:12px}}
+</style>
+</head>
+<body>
+<main class="scene" id="scene">
+  <div class="glow"></div>
+  <section class="card" id="intro">
+    <img class="hero" src="flor.png" alt="Flor amarilla">
+    <h1>Una flor amarilla para ti 💛</h1>
+    <p>No pude darte flores amarillas en persona, así que encontré otra forma de hacerlas llegar hasta ti.</p>
+    <button id="open">Espero que tengas un lindo día</button>
+  </section>
+
+  <section class="message" id="message">
+    <h2>Para ti</h2>
+    <p>Que hoy tengas un día bonito, de esos que traen pequeñas razones para sonreír. Y aunque estas flores sean digitales, la intención es completamente real. 💛</p>
+    <button id="again">Ver las flores otra vez</button>
+    <div class="tiny">Toca cualquier parte de la pantalla para crear más flores.</div>
+  </section>
+  <div class="hint" id="hint">Toca la pantalla</div>
+</main>
+<script>
+const scene=document.querySelector('#scene'),intro=document.querySelector('#intro'),message=document.querySelector('#message'),hint=document.querySelector('#hint');
+const src='flor.png';
+function burst(count=42){
+  const cx=innerWidth/2, cy=innerHeight/2;
+  for(let i=0;i<count;i++){
+    const f=document.createElement('img'); f.src=src; f.className='flower';
+    const a=Math.random()*Math.PI*2, dist=Math.min(innerWidth,innerHeight)*(.25+Math.random()*.55);
+    const x=Math.cos(a)*dist, y=Math.sin(a)*dist;
+    const size=28+Math.random()*75; f.style.width=size+'px'; f.style.height=size+'px';
+    scene.appendChild(f);
+    const rot=(Math.random()*300-150), delay=Math.random()*170;
+    f.animate([
+      {transform:'translate(-50%,-50%) scale(.1) rotate(0deg)',opacity:0},
+      {offset:.12,opacity:1},
+      {transform:`translate(calc(-50% + ${x}px),calc(-50% + ${y}px)) scale(1) rotate(${rot}deg)`,opacity:.98}
+    ],{duration:900+Math.random()*750,delay,easing:'cubic-bezier(.18,.75,.2,1)',fill:'forwards'}).onfinish=()=>{
+      f.className='floater'; f.style.left=(cx+x-size/2)+'px'; f.style.top=(cy+y-size/2)+'px'; f.style.setProperty('--dur',(2.8+Math.random()*3)+'s'); f.style.transform=`rotate(${rot}deg)`;
+    };
+  }
+}
+function reveal(){intro.classList.add('fade'); burst(); setTimeout(()=>{message.classList.add('show');hint.classList.add('show')},1150)}
+function reset(){document.querySelectorAll('.floater,.flower').forEach(x=>x.remove());message.classList.remove('show');hint.classList.remove('show');intro.classList.remove('fade');setTimeout(reveal,350)}
+function addAt(x,y){
+  if(!message.classList.contains('show'))return;
+  const f=document.createElement('img'); f.src=src; f.className='floater';
+  const s=34+Math.random()*55; f.style.width=s+'px';f.style.height=s+'px';f.style.left=(x-s/2)+'px';f.style.top=(y-s/2)+'px';f.style.setProperty('--dur',(2.5+Math.random()*2.5)+'s');
+  scene.appendChild(f); f.animate([{transform:'scale(.1) rotate(-20deg)',opacity:0},{transform:'scale(1) rotate(8deg)',opacity:.9}],{duration:500,easing:'back-out',fill:'forwards'});
+}
+document.querySelector('#open').onclick=reveal;document.querySelector('#again').onclick=e=>{e.stopPropagation();reset()};scene.addEventListener('pointerdown',e=>{if(!e.target.closest('button'))addAt(e.clientX,e.clientY)});
+</script>
+</body>
+</html>
